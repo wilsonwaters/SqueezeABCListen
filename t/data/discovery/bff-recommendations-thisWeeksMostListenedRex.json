@@ -1,0 +1,82 @@
+{
+  "analytics": {
+    "contentSource": "recommendation",
+    "contentType": "smart_collection",
+    "uri": "recommendation://smart_collection/755f7fe1-55ba-49a5-ae4e-260be5493c6e",
+    "moduleUri": "app://module/755f7fe1-55ba-49a5-ae4e-260be5493c6e",
+    "id": "755f7fe1-55ba-49a5-ae4e-260be5493c6e",
+    "variantId": "5d86404e-aac7-42ba-86ea-98e22d81660e",
+    "title": {
+      "title": "This Week's Most Listened"
+    },
+    "items": [
+      {
+        "uri": "coremedia://audioepisode/107265478"
+      },
+      {
+        "uri": "coremedia://audioepisode/107513376"
+      }
+    ]
+  },
+  "title": "This Week's Most Listened",
+  "items": [
+    {
+      "articleLink": "/listen/programs/conversations/conversations/107265478",
+      "cardImagePrepared": {
+        "alt": "Conversations",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/9419a7d446ad3f4620983df5d8d048f1?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/9419a7d446ad3f4620983df5d8d048f1?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/9419a7d446ad3f4620983df5d8d048f1?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 3242
+      },
+      "contentUri": "coremedia://audioepisode/107265478",
+      "cardId": "107265478",
+      "cardTitle": "PRODUCER'S PICK: Finding my mother alive and becoming invincible",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 7689108
+    },
+    {
+      "articleLink": "/listen/programs/if-youre-listening/cia-secrets-the-cia-didn-t-want-you-to-hear-this-/107513376",
+      "cardImagePrepared": {
+        "alt": "Stylised image with the ABC logo, If You're Listening text, a globe, tank, missile, and buildings on a red background.",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/0b00910f69470533fe28ab472d099166?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/0b00910f69470533fe28ab472d099166?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/0b00910f69470533fe28ab472d099166?impolicy=wcms_crop_resize&cropH=3000&cropW=3000&xPos=0&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 1080
+      },
+      "contentUri": "coremedia://audioepisode/107513376",
+      "cardId": "107513376",
+      "cardTitle": "CIA Secrets | The CIA didn’t want you to hear this!",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 9593170
+    }
+  ],
+  "personalisation": {
+    "id": "audience-metric:755f7fe1-55ba-49a5-ae4e-260be5493c6e",
+    "variant": "not personalised",
+    "target": "755f7fe1-55ba-49a5-ae4e-260be5493c6e",
+    "version": "5d86404e-aac7-42ba-86ea-98e22d81660e"
+  }
+}

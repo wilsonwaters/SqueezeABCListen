@@ -1,0 +1,140 @@
+{
+  "analytics": {
+    "contentSource": "recommendation",
+    "contentType": "collection_set",
+    "uri": "recommendation://smart_collection/074fb84d-ece9-4d2a-a601-f09e3e769980/830d630b-205b-47c6-b68c-949c8812a114",
+    "moduleUri": "app://module/074fb84d-ece9-4d2a-a601-f09e3e769980_830d630b-205b-47c6-b68c-949c8812a114",
+    "id": "830d630b-205b-47c6-b68c-949c8812a114",
+    "variantId": "c373e812-1268-43c4-bfc5-3cb0693dff07",
+    "title": {
+      "title": "Trending Sport"
+    },
+    "items": [
+      {
+        "uri": "coremedia://audioepisode/107539412"
+      },
+      {
+        "uri": "coremedia://audioepisode/107538192"
+      },
+      {
+        "uri": "coremedia://audioepisode/107536106"
+      },
+      {
+        "uri": "coremedia://audio/107539204"
+      }
+    ]
+  },
+  "title": "Trending Sport",
+  "items": [
+    {
+      "articleLink": "/listen/programs/abc-cricket-podcast/gandstand-at-stumps-australia-collapse-again/107539412",
+      "cardImagePrepared": {
+        "alt": "Two cricketers embrace with crowd behind them",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/98d2fa2c3e475535b25f2cfdf1dba98d?impolicy=wcms_crop_resize&cropH=1809&cropW=1809&xPos=493&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/98d2fa2c3e475535b25f2cfdf1dba98d?impolicy=wcms_crop_resize&cropH=1809&cropW=1809&xPos=452&yPos=0&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/98d2fa2c3e475535b25f2cfdf1dba98d?impolicy=wcms_crop_resize&cropH=1809&cropW=1809&xPos=493&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 1664
+      },
+      "contentUri": "coremedia://audioepisode/107539412",
+      "cardId": "107539412",
+      "cardTitle": "Australia's bowlers fight back after batting collapse - Day 2 - AUS v NZ - Melbourne",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 10584496
+    },
+    {
+      "articleLink": "/listen/programs/abc-cricket-podcast/gandstand-at-stumps-rain-impacts-opening-day/107538192",
+      "cardImagePrepared": {
+        "alt": "Two men carry covers onto the middle of a cricket oval",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/6054954437df869610ed4cfaac35542c?impolicy=wcms_crop_resize&cropH=3330&cropW=3330&xPos=1670&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/6054954437df869610ed4cfaac35542c?impolicy=wcms_crop_resize&cropH=3330&cropW=3330&xPos=1670&yPos=0&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/6054954437df869610ed4cfaac35542c?impolicy=wcms_crop_resize&cropH=3330&cropW=3330&xPos=1670&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 1173
+      },
+      "contentUri": "coremedia://audioepisode/107538192",
+      "cardId": "107538192",
+      "cardTitle": "Rain impacts the opening day of the Boxing Day Test - Day 1 - AUS v NZ - Melbourne",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 10584496
+    },
+    {
+      "articleLink": "/listen/programs/abc-cricket-podcast/marcus-harris-melbourne-pitch-test/107536106",
+      "cardImagePrepared": {
+        "alt": "",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/cddab63bc1fa2248bf8292e65bb99fae?impolicy=wcms_crop_resize&cropH=2170&cropW=2170&xPos=543&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/cddab63bc1fa2248bf8292e65bb99fae?impolicy=wcms_crop_resize&cropH=2170&cropW=2170&xPos=543&yPos=0&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/cddab63bc1fa2248bf8292e65bb99fae?impolicy=wcms_crop_resize&cropH=2170&cropW=2170&xPos=543&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 3060
+      },
+      "contentUri": "coremedia://audioepisode/107536106",
+      "cardId": "107536106",
+      "cardTitle": "Marcus Harris on Melbourne's pitch, his Test future & Cam Green's nervy running.",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 10584496
+    },
+    {
+      "articleLink": "/listen/programs/best-of-abc-sport-podcast/cricket-david-boon-d2-grandstand-at-lunch-2712/107539204",
+      "cardImagePrepared": {
+        "alt": "David Boon, with a moustache and wearing a suit, stands in a green space at a press conference (media not pictured). ",
+        "imgSrc": "https://live-production.wcms.abc-cdn.net.au/323f61767c9125c245a6510df306f285?impolicy=wcms_crop_resize&cropH=3378&cropW=3378&xPos=811&yPos=0&width=862&height=862",
+        "ratio": "1x1",
+        "srcSet": [
+          "https://live-production.wcms.abc-cdn.net.au/323f61767c9125c245a6510df306f285?impolicy=wcms_crop_resize&cropH=2475&cropW=2475&xPos=1217&yPos=346&width=160&height=160 160w",
+          "https://live-production.wcms.abc-cdn.net.au/323f61767c9125c245a6510df306f285?impolicy=wcms_crop_resize&cropH=3378&cropW=3378&xPos=811&yPos=0&width=862&height=862 862w"
+        ]
+      },
+      "cardMediaIndicatorPrepared": {
+        "icon": "audio",
+        "duration": 797
+      },
+      "contentUri": "coremedia://audio/107539204",
+      "cardId": "107539204",
+      "cardTitle": "Cricket: David Boon backs Australia to avoid a repeat of the late 1980s",
+      "noBorders": false,
+      "imagePositionPrepared": {
+        "mobile": "top",
+        "tablet": "top"
+      },
+      "hasMobileFeatured": "all",
+      "programID": 11998518
+    }
+  ],
+  "personalisation": {
+    "id": "audience-metric:830d630b-205b-47c6-b68c-949c8812a114",
+    "variant": "not personalised",
+    "target": "830d630b-205b-47c6-b68c-949c8812a114",
+    "version": "c373e812-1268-43c4-bfc5-3cb0693dff07"
+  }
+}

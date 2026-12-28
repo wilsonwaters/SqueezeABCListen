@@ -219,7 +219,7 @@ package Plugins::ABCListen::Collections;
 #
 #   recommendations($name, $cb) -> $cb->({ title, cards => [refs], stale => 0|1 }) | $cb->({ error => TOKEN })
 #       API::bff("recommendations/listen/$name") (ttl 1 h, stale_ok, timeout 8 s); $name is
-#       letters and digits ('homepagePopularNow', 'homepageSports'), else LOAD_FAILED without a
+#       letters and digits ('thisWeeksMostListenedRex', 'homepageSportsRex'), else LOAD_FAILED without a
 #       request. cards = API::cardRef of items[] (none, {} or no items: []). Recommendation cards
 #       carry no date (no cardAttributionPrepared): date stays undef.
 #

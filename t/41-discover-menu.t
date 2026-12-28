@@ -218,8 +218,8 @@ subtest 'Home root: Featured, Popular now, Popular in sport, then the home colle
 		[ $FEATURED, 'Popular now', 'Popular in sport', @HOME_TITLES ],
 		'Featured, Popular now, Popular in sport, then every home StandardCollection in page order without "Explore Video Podcasts" and "Categories"'
 	);
-	is_deeply( [ map { [ $_->{url}, $_->{passthrough} ] } @$items[ 1, 2 ] ], [ [ $RECS_MENU, ['homepagePopularNow'] ], [ $RECS_MENU, ['homepageSports'] ] ], 'Popular now / Popular in sport open the recommendations homepagePopularNow / homepageSports' );
-	is_deeply( $items->[1], { name => $POPULAR, type => 'link', url => $RECS_MENU, passthrough => ['homepagePopularNow'], image => $ICON }, 'Popular now: exact keys (static link, plugin icon)' );
+	is_deeply( [ map { [ $_->{url}, $_->{passthrough} ] } @$items[ 1, 2 ] ], [ [ $RECS_MENU, ['thisWeeksMostListenedRex'] ], [ $RECS_MENU, ['homepageSportsRex'] ] ], 'Popular now / Popular in sport open the recommendations thisWeeksMostListenedRex / homepageSportsRex' );
+	is_deeply( $items->[1], { name => $POPULAR, type => 'link', url => $RECS_MENU, passthrough => ['thisWeeksMostListenedRex'], image => $ICON }, 'Popular now: exact keys (static link, plugin icon)' );
 	is( $SPORT, 'Popular in sport', '(PLUGIN_ABCLISTEN_POPULAR_SPORT text)' );
 	is_deeply( [ map { $_->{url} } requests() ], [ "$SITE/listen/search", "$NEXT/listen.json" ], 'building the root fetches only the home page (Popular now / in sport fetch nothing until opened)' );
 
