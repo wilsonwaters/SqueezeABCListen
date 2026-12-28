@@ -1,7 +1,9 @@
 # Getting ABC listen into the official LMS plugin repository
 
-**Status: not submitted. The stakeholder decides whether and when to submit after accepting
-v1.0.0 on their own server (RQ4).**
+**Status: submitted on 2026-12-28, waiting for review:
+[LMS-Community/lms-plugin-repository#115](https://github.com/LMS-Community/lms-plugin-repository/pull/115).**
+The announcement and support thread is
+[on the Lyrion forums](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1848329-announcene-abc-listen-plugin-australian-national-broadcaster).
 
 Today users install ABC listen by adding this repository's `repo.xml` URL under **Settings →
 Manage Plugins → Additional Repositories** (see the [README](../README.md#installation)). Plugins
@@ -36,8 +38,8 @@ Check each of these before opening the pull request:
   curl -sSL https://raw.githubusercontent.com/LMS-Community/lms-plugin-repository/master/extensions.xml | grep -c 'name="ABCListen"'
   ```
 
-  This should print `0`. It printed `0` on 2026-10-24, when the file listed 221 plugins and none
-  of them had "ABC" in its name. Check again just before submitting.
+  This should print `0`. It printed `0` on 2026-12-28, when the file listed 243 plugins. Check
+  again just before submitting.
 - [ ] **`repo.xml` is valid XML.** `buildrepo.pl` dies on a repository file that isn't
   well-formed, which stops the update for everyone. CI runs `xmllint --noout repo.xml` on every
   change (`scripts/check.sh`, and `t/91-repo-xml.t` checks every element LMS reads), and the
@@ -65,6 +67,9 @@ Check each of these before opening the pull request:
   Additional Repositories, or `scripts/lms-repo-install.sh`).
 - [ ] `scripts/smoke.sh http://<your-lms>:9000 <player-mac>` passes on that LMS
   (`SMOKE: 15/15 passed`).
+- [ ] The plugin has an announcement and support thread in the
+  [3rd Party Software forum](https://forums.lyrion.org/forum/user-forums/3rd-party-software). The
+  maintainers require one for every plugin.
 - [ ] All the prerequisites above are ticked.
 
 ## Steps
@@ -79,14 +84,19 @@ Check each of these before opening the pull request:
    ```
 
 3. Commit, and open a pull request against `LMS-Community/lms-plugin-repository`. Say what the
-   plugin does and that it is unofficial, and link this repository. For example:
+   plugin does and that it is unofficial, and link the forum thread and this repository. A
+   workflow there (`check-forum-link.yml`) comments on a pull request whose description has no
+   `forums.lyrion.org` link. For example:
 
    > Add ABC listen (SqueezeABCListen): an unofficial plugin for ABC listen, the radio and
    > podcast service of the Australian Broadcasting Corporation. It plays every ABC live radio
    > station with what's on air, ABC's podcasts, programs, episodes and audiobooks, and has
    > search and followed programs. It is not affiliated with or endorsed by the ABC, needs no
    > ABC account, and streams straight from ABC's servers.
-   > <https://github.com/wilsonwaters/SqueezeABCListen>
+   >
+   > Forum thread: <https://forums.lyrion.org/forum/user-forums/3rd-party-software/1848329-announcene-abc-listen-plugin-australian-national-broadcaster>
+   >
+   > Source: <https://github.com/wilsonwaters/SqueezeABCListen>
 
 4. Wait for the maintainers to review and merge it.
 

@@ -343,7 +343,7 @@ subtest 'docs/official-repository.md' => sub {
 	my $doc = slurp('docs/official-repository.md');
 	my %sec = sections($doc);
 	is_deeply( [ $doc =~ /^## (.+)$/mg ], [ 'How the official repository works', 'Prerequisites', 'Pre-submission checklist', 'Steps', 'What happens after the merge', 'Maintenance rules once listed' ], 'sections, in order' );
-	like( $doc, qr/\A# Getting ABC listen into the official LMS plugin repository\n\n\*\*Status: not submitted\. The stakeholder decides whether and when to submit after accepting\s+v1\.0\.0 on their own server \(RQ4\)\.\*\*/, 'status: not submitted (RQ4)' );
+	like( $doc, qr/\A# Getting ABC listen into the official LMS plugin repository\n\n\*\*Status: submitted on \d{4}-\d{2}-\d{2}, waiting for review:\s+\[LMS-Community\/lms-plugin-repository#115\]\(https:\/\/github\.com\/LMS-Community\/lms-plugin-repository\/pull\/115\)\.\*\*/, 'status: submitted, with the pull request' );
 	like( $sec{'How the official repository works'}, qr/`include\.json`.*`extensions\.xml`.*every 6 hours.*dies/s, 'include.json → extensions.xml, every 6 h, buildrepo.pl dies on bad XML' );
 
 	my $pre = $sec{Prerequisites};
@@ -358,11 +358,13 @@ subtest 'docs/official-repository.md' => sub {
 	like( $pre, qr/`sha` is correct/,                                  'prerequisite: correct sha' );
 
 	like( $sec{'Pre-submission checklist'}, qr/accepted v1\.0\.0.*clean LMS.*`SMOKE: 15\/15 passed`/s, 'checklist: acceptance, clean install, smoke' );
+	like( $sec{'Pre-submission checklist'}, qr/announcement and support thread/, 'checklist: the forum thread the maintainers require' );
 	my $steps = $sec{Steps};
 	like( $steps, qr/Fork/,                                'steps: fork' );
 	like( $steps, qr/`include\.json`.*`"repositories"`/s, 'steps: add the URL to include.json' );
 	like( $steps, qr/\Q"$REPO_URL",\E/,                    'steps: the exact URL' );
 	like( $steps, qr/open a pull request.*unofficial/s,    'steps: the pull request says it is unofficial' );
+	like( $steps, qr{Forum thread: <https://forums\.lyrion\.org/}, 'steps: the pull request links the forum thread' );
 	like( $sec{'Maintenance rules once listed'}, qr/Keep `repo\.xml` valid XML.*Never reuse a version number/s, 'maintenance rules' );
 
 	my %repo = map { $_ => 1 } ( slurp('repo.xml') =~ /<plugin name="(\w+)"/ );
