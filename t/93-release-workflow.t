@@ -557,6 +557,10 @@ subtest 'repo.xml push, run against a git repository: a rejected push is retried
 		chmod 0755, "$work/scripts/$script";
 	}
 	spew( "$work/repo.xml", slurp("$ROOT/repo.xml") );
+	# the versions to release: above repo.xml's, which every real release raises, or the step's
+	# no-downgrade guard stops them
+	my ( $minor, $patch ) = slurp("$ROOT/repo.xml") =~ /<plugin name="ABCListen" version="([0-9]+\.[0-9]+)\.([0-9]+)"/ or die 'no ABCListen version in repo.xml';
+	my ( $next, $later ) = map { "$minor." . ( $patch + $_ ) } 1, 2;
 	git( $work, 'add', '.' );
 	git( $work, 'commit', '-q', '-m', 'main' );
 	git( $work, 'push', '-q', $origin, 'main' );
@@ -591,19 +595,19 @@ subtest 'repo.xml push, run against a git repository: a rejected push is retried
 		  . qq{echo "error: cannot lock ref 'refs/heads/main': is at $sha403[0] but expected $sha403[1]" >&2; }
 		  . qq{echo "error: Unable to create '/srv/git/403/origin.git/refs/heads/main.lock': File exists." >&2; exit 1; fi}
 	);
-	my ( $rc, $out ) = runStep( 'Commit and push repo.xml', $co, $updated->('1.0.1') );
+	my ( $rc, $out ) = runStep( 'Commit and push repo.xml', $co, $updated->($next) );
 	is( $rc, 0, 'main moved: the step succeeds' ) or diag $out;
 	like( $out, qr/is at $sha403[0] but expected $sha403[1]/, 'the rejection names SHAs with "403" in them' );
 	like( $out, qr{Unable to create '/srv/git/403/},          'and a path with "403" in it' );
 	unlike( $out, qr/refused/, 'it is not taken for a refusal' );
 	like( $out, qr/push rejected \(main moved\?\); re-applying on the latest main, retry 1 of 3/, 'but retried' );
 	is( $pushes->(), 2, 'two pushes' );
-	is( git( $origin, 'log', '-1', '--format=%P|%s', 'main' ), "$moved|Release v1.0.1: update repo.xml [skip ci]", 'the repo.xml commit is on the moved main' );
-	like( git( $origin, 'show', 'main:repo.xml' ), qr/<plugin name="ABCListen" version="1\.0\.1"/, 'with the new version' );
+	is( git( $origin, 'log', '-1', '--format=%P|%s', 'main' ), "$moved|Release v$next: update repo.xml [skip ci]", 'the repo.xml commit is on the moved main' );
+	like( git( $origin, 'show', 'main:repo.xml' ), qr/<plugin name="ABCListen" version="\Q$next\E"/, 'with the new version' );
 
 	$hook->(q{echo 'Permission to wilsonwaters/SqueezeABCListen.git denied to github-actions[bot].' >&2; exit 1});
 	my $main = git( $origin, 'rev-parse', 'main' );
-	( $rc, $out ) = runStep( 'Commit and push repo.xml', $co, $updated->('1.0.2') );
+	( $rc, $out ) = runStep( 'Commit and push repo.xml', $co, $updated->($later) );
 	is( $rc, 1, 'read-only token: the step fails' );
 	like( $out, qr/::error::push to main refused/, 'as a refusal' );
 	unlike( $out, qr/push rejected/, 'not retried' );
