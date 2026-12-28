@@ -8,6 +8,11 @@ also the text of its GitHub Release (see [RELEASING.md](RELEASING.md)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Home → Popular now and Popular in sport** open again. ABC renamed both lists in November 2026, and the old
+  names stopped working, so the menus said "Couldn't load this from ABC listen. Please try again later."
+
 ## [1.1.0] - 2026-10-25
 
 ### Added

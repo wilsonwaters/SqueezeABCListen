@@ -14,8 +14,8 @@ package Plugins::ABCListen::Discover;
 #     1. "Featured" (PLUGIN_ABCLISTEN_FEATURED): the hero carousel's items in carousel order
 #        (Collections->itemsFor at level 1, inline); omitted when no hero item maps to an item;
 #     2. "Popular now" (PLUGIN_ABCLISTEN_POPULAR_NOW: ABC's "This Week's Most Listened",
-#        recommendations homepagePopularNow) and
-#     3. "Popular in sport" (PLUGIN_ABCLISTEN_POPULAR_SPORT, homepageSports): static links, nothing
+#        recommendations thisWeeksMostListenedRex) and
+#     3. "Popular in sport" (PLUGIN_ABCLISTEN_POPULAR_SPORT, homepageSportsRex): static links, nothing
 #        is fetched until one is opened (_recommendationsMenu);
 #     4. one link per home collection, in page order (Collections->collectionItem at level 0:
 #        ABC's title, the first supported card's image, else the plugin icon), except the home
@@ -152,8 +152,8 @@ sub _homeItems {
 		};
 	}
 
-	push @items, _recommendationsItem( $client, 'PLUGIN_ABCLISTEN_POPULAR_NOW',   'homepagePopularNow' );
-	push @items, _recommendationsItem( $client, 'PLUGIN_ABCLISTEN_POPULAR_SPORT', 'homepageSports' );
+	push @items, _recommendationsItem( $client, 'PLUGIN_ABCLISTEN_POPULAR_NOW',   'thisWeeksMostListenedRex' );
+	push @items, _recommendationsItem( $client, 'PLUGIN_ABCLISTEN_POPULAR_SPORT', 'homepageSportsRex' );
 
 	return [ @items, _textItem( $client, $page->{error} ) ] if $page->{error};
 

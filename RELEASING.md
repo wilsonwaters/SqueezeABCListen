@@ -276,6 +276,9 @@ and checks the zip on every pull request anyway.
   a new one. The header of the script lists its families, the plugin code that depends on each,
   and switches that break one family on purpose (`ABC_CHECK_BREAK_PATH=<family>`,
   `ABC_CHECK_BREAK_FIELD=<family>:<field>`), to see what that family's failure looks like.
+- **The drift check has stopped running.** GitHub disables scheduled workflows after 60 days
+  without a commit in the repository, and a new commit doesn't turn them back on. Enable it by
+  hand: **Actions → ABC endpoint drift → Enable workflow**.
 
 ## Rules
 

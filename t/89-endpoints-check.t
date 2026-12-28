@@ -197,7 +197,7 @@ subtest 'jq mirrors Collections::_parsePage, _target and Programs::_programRef' 
 
 	for my $name (qw(discovery/bff-programAggregationCollection-9317914-kidslisten-programs-size50.json
 		discovery/bff-collection-104141842-kids-families.trimmed.json discovery/bff-collection-106510880-books-for-kids.json
-		discovery/bff-recommendations-homepagePopularNow.json discovery/bff-recommendations-homepageSports.json
+		discovery/bff-recommendations-thisWeeksMostListenedRex.json discovery/bff-recommendations-homepageSportsRex.json
 		foundation/bff-programAggregationCollection-rn.json discovery/bff-collection-14123152-categories.trimmed.json
 		discovery/bff-collection-102833294-radio-stations.json))
 	{
@@ -319,7 +319,8 @@ my @ROUTES = (
 	{ url => "^$NEXT/listen/programs/scienceshow/x/107266790\\.json\$", body => body( { pageProps => { __N_REDIRECT => '/listen/programs/scienceshow/an-episode/107266790' } } ) },
 	{ url => "^$NEXT/listen/programs/scienceshow/an-episode/107266790\\.json\$", file => fixturePath('foundation/nextdata-episode-scienceshow-mp3.trimmed.json') },
 	{ url => "^$BFF/episodesWithSegments/x\\?collectionId=2885458&", file => fixturePath('foundation/bff-episodesWithSegments-scienceshow.json') },
-	{ url => "^$BFF/collection/x\\?collectionId=103194120&", file => fixturePath('foundation/bff-collection-home-most-popular-podcasts.json') },
+	# the first collection of the recorded home page
+	{ url => "^$BFF/collection/x\\?collectionId=103194114&offset=0&size=2\$", file => fixturePath('discovery/bff-collection-103194114-todays-top-picks.json') },
 	{ url => "^$BFF/epgNowPlaying/RN/now\\?imageRatio=1x1\$", file => fixturePath('live/bff-epgNowPlaying-RN-now.json') },
 	{ url => "^$BFF/epgNowPlaying/RN/next\\?imageRatio=1x1\$", file => fixturePath('live/bff-epgNowPlaying-RN-next.json') },
 	{ url => "^$BFF/musicNowPlaying/TRIPLEJ\$", file => fixturePath('live/bff-musicNowPlaying-TRIPLEJ.json') },
@@ -344,8 +345,8 @@ my @ROUTES = (
 	{ url => "^$BFF/collection/x\\?collectionId=104141842&offset=0&size=20\$", file => fixturePath('discovery/bff-collection-104141842-kids-families.trimmed.json') },
 	{ url => "^$BFF/collection/x\\?collectionId=106510880&offset=0&size=20\$", file => fixturePath('discovery/bff-collection-106510880-books-for-kids.json') },
 	{ url => "^$NEXT/kidslisten/programs/news-time\\.json\$", file => fixturePath('foundation/nextdata-program-scienceshow.trimmed.json') },
-	{ url => "^$BFF/recommendations/listen/homepagePopularNow\$", file => fixturePath('discovery/bff-recommendations-homepagePopularNow.json') },
-	{ url => "^$BFF/recommendations/listen/homepageSports\$", file => fixturePath('discovery/bff-recommendations-homepageSports.json') },
+	{ url => "^$BFF/recommendations/listen/thisWeeksMostListenedRex\$", file => fixturePath('discovery/bff-recommendations-thisWeeksMostListenedRex.json') },
+	{ url => "^$BFF/recommendations/listen/homepageSportsRex\$", file => fixturePath('discovery/bff-recommendations-homepageSportsRex.json') },
 	{ url => "^$MUSIC/plays/triplej/now\\.json\$", body => body( { now => { recording => { title => 'AAAHHH!!!' } }, next_updated => '2026-10-25T02:23:48+00:00' } ) },
 	{ url => "^$MUSIC/plays/[a-z0-9]+/now\\.json\$", body => body( { now => {}, next_updated => '2026-10-25T02:23:48+00:00' } ) },
 	{ url => "^$NEXT/listen\\.json\$", file => fixturePath('discovery/nextdata-listen-home.trimmed.json') },
@@ -404,6 +405,7 @@ my %FIELD_BREAKS = (
 	'recommendations'       => 'items',
 	'music now'             => 'recording',
 	'section pages'         => 'componentsContent',
+	'collection'            => 'cardTitle',
 	'Algolia search'        => 'objectID',
 	'Algolia program index' => 'canonicalURL',
 	'Algolia chapters'      => 'mediaRenditions',
@@ -431,6 +433,7 @@ subtest 'recorded answers: all 19 families pass, the key travels in headers only
 	is_deeply( failed($r), [], 'every family passes' ) or diag $r->{out};
 	like( $r->{out}, qr/^abc-endpoints-check: all 19 families passed \(\d+ s\)$/m, 'summary' );
 	like( $r->{lines}->{'search page'}, qr/buildId build-test1, Algolia index listen_test_all \(app id and key found\)/, 'search page: buildId and index' );
+	like( $r->{lines}->{collection}, qr/Today's Top Picks: first card /, 'collection: the first collection of the home page, not a fixed id' );
 	like( $r->{lines}->{'Algolia chapters'}, qr/programID=106353766: 2 chapters; objectID lookup of coremedia:\/\/audioepisode\/106442610 has renditions/,
 		'Algolia chapters: the first audiobook, a hidden (EXPIRED/NONE) chapter not counted, the first listed one looked up' );
 	like( $r->{lines}->{'Algolia program index'}, qr/122 programs, 122 at a program page, 82 with a known programType, 2 audiobooks/, 'Algolia program index: counts' );
@@ -468,7 +471,8 @@ subtest 'every request fails, its error text holding the key: 18 FAILs, still no
 subtest 'ABC_CHECK_BREAK_FIELD fails exactly the families it names' => sub {
 	my $r = $R{field};
 	is( $r->{rc}, 1, 'exit 1' );
-	is_deeply( [ sort @{ failed($r) } ], [ sort keys %FIELD_BREAKS ], 'the nine named families fail, the other ten pass' ) or diag $r->{out};
+	is_deeply( [ sort @{ failed($r) } ], [ sort keys %FIELD_BREAKS ], 'the ten named families fail, the other nine pass' ) or diag $r->{out};
+	like( $r->{lines}->{collection}, qr/FAIL collection: 103194114: expected \.collection\.items\[0\]/, 'collection: which one, and why' );
 	like( $r->{lines}->{'music now'}, qr/\.now is neither \{\} nor a song with \.now\.recording\.title/, 'music now: why' );
 	like( $r->{lines}->{'section pages'}, qr{FAIL section pages: Home \(/listen\), News \(/listen/news\), Sport \(/listen/sport\), Kids listen \(/kidslisten\), Audiobooks \(/listen/audiobooks\), Podcasts \(/listen/podcasts\): no collection in \.pageProps\.data\.componentsContent$},
 		'section pages: why, one entry for the six pages that fail alike' );
@@ -497,7 +501,7 @@ subtest 'ABC_CHECK_BREAK_PATH sends the named families to paths ABC does not ser
 	is( $count->(qr{/core-next/api/programAggregationCollection-drift/x\?collectionId=\d+&offset=0&size=50$}), 11 + 1, 'aggregations (and the section extra 9317914): the BFF endpoint name' );
 	is( $count->(qr{/core-next/api/collection-drift/x\?collectionId=(?:104141842|106510880)&}), 2, 'section extras: collection-drift' );
 	is( $count->(qr{/_next/data/build-test1/kidslisten/programs/news-time-drift\.json$}), 1, 'section extras: the page name' );
-	is( $count->(qr{/core-next/api/recommendations-drift/listen/homepage(?:PopularNow|Sports)$}), 2, 'recommendations' );
+	is( $count->(qr{/core-next/api/recommendations-drift/listen/(?:thisWeeksMostListened|homepageSports)Rex$}), 2, 'recommendations' );
 	is( $count->(qr{/plays/[a-z0-9]+/now-drift\.json$}), 9, 'music now: the file name' );
 	is( $count->(qr{/_next/data/build-test1/(?:listen|listen/news|listen/sport|kidslisten|listen/audiobooks|listen/podcasts)-drift\.json$}), 6, 'section pages: the page name' );
 	is( $count->(qr{/core-next/api/collection-drift/listen/radio\?collectionId=\d+&metaInMeta=false&rootMetaCollectionId=\d+$}), 9, 'station collections' );
@@ -508,7 +512,7 @@ subtest 'ABC_CHECK_BREAK_PATH sends the named families to paths ABC does not ser
 
 	my $search = $R{pathSearch};
 	like( $search->{lines}->{'search page'}, qr{FAIL search page: HTTP 404 from /listen/search-drift}, 'search page: /listen/search-drift' );
-	is( scalar @{ failed($search) }, 1 + 3 + 6, 'and the families that need its buildId or key fail with it' ) or diag $search->{out};
+	is( scalar @{ failed($search) }, 1 + 3 + 7, 'and the families that need its buildId or key fail with it' ) or diag $search->{out};
 	noSecrets( $search, 'search page path break' );
 };
 

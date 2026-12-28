@@ -12,7 +12,7 @@
 #                          need the key)
 #   _next/data             a program page and an episode redirect (API::nextData, Programs, Episode)
 #   episodesWithSegments   a program's episodes (Programs::episodes)
-#   collection             a BFF collection (Collections::items)
+#   collection             a BFF collection (Collections::items): the first one the home page lists
 #   epgNowPlaying          RN now and next (NowPlaying; Stations' event checks)
 #   music                  musicNowPlaying and plays/search.json (Tracks: time-zone versions,
 #                          recently played)
@@ -49,7 +49,7 @@
 # Overrides (environment):
 #   ABC_PROGRAM_PATH  program page for _next/data   (default /listen/programs/scienceshow)
 #   ABC_EPISODE_PATH  any-slug episode page that redirects (default /listen/programs/scienceshow/x/107266790)
-#   ABC_COLLECTION_ID collection for the collection family (default 103194120)
+#   ABC_COLLECTION_ID collection for the collection family (default: the home page's first one)
 #   ABC_NONASCII_ID   episode whose canonical path has a non-ASCII slug (default 107267360, "El Niño")
 #   ABC_LEGACY_PATH   legacy program path that 308-redirects to /listen (default /radionational/programs/futuretense)
 #   ABC_AUDIOBOOK_ID  audiobook program id for Algolia chapters (default: the first of the program
@@ -75,7 +75,7 @@ BFF=$SITE/core-next/api
 MUSIC_API=https://music.abcradio.net.au/api/v1
 PROGRAM_PATH=${ABC_PROGRAM_PATH:-/listen/programs/scienceshow}
 EPISODE_PATH=${ABC_EPISODE_PATH:-/listen/programs/scienceshow/x/107266790}
-COLLECTION_ID=${ABC_COLLECTION_ID:-103194120}
+COLLECTION_ID=${ABC_COLLECTION_ID:-}
 NONASCII_ID=${ABC_NONASCII_ID:-107267360}
 LEGACY_PATH=${ABC_LEGACY_PATH:-/radionational/programs/futuretense}
 AUDIOBOOK_ID=${ABC_AUDIOBOOK_ID:-}
@@ -90,7 +90,7 @@ SECTION_PROGRAMS=(/kidslisten/programs/news-time)
 # <menu name>:<page path>: Collections::home, Sections.pm's four sections, Collections' PODCASTS_PATH
 SECTION_PAGES=(Home:/listen News:/listen/news Sport:/listen/sport 'Kids listen:/kidslisten' Audiobooks:/listen/audiobooks Podcasts:/listen/podcasts)
 # Discover.pm: Popular now, Popular in sport
-RECOMMENDATIONS=(homepagePopularNow homepageSports)
+RECOMMENDATIONS=(thisWeeksMostListenedRex homepageSportsRex)
 # StationData.pm musicStation of the music networks (Tracks::station)
 MUSIC_STATIONS=(kidslisten classic triplej doublej country jazz unearthed classic2 h100)
 # Stations.pm @COLLECTIONS, <collectionId>:<rootMetaCollectionId>: national, then NSW ACT NT VIC SA TAS QLD WA
@@ -336,12 +336,24 @@ elif get_json 'episodesWithSegments' "$tmp/episodes.json" "$BFF/episodesWithSegm
   fi
 fi
 
-# 4. collection
-if get_json 'collection' "$tmp/collection.json" "$BFF/collection/x?collectionId=$COLLECTION_ID&offset=0&size=2"; then
+# 4. collection: one the home page lists now, as Collections::home finds it. ABC replaces its
+#    collections (103194120, once "Most Popular Podcasts", became null in December 2026), so an id
+#    kept here would fail while the plugin, which reads the ids from the page, still works.
+if [[ -z "$COLLECTION_ID" ]]; then
+  if [[ -z "$build_id" ]]; then
+    fail 'collection' 'no buildId (search page failed)'
+  elif get_json 'collection' "$tmp/home.json" "$SITE/_next/data/$build_id/listen.json"; then
+    COLLECTION_ID=$(value "$tmp/home.json" '[.pageProps.data.componentsContent[]? | objects
+      | select(.component == "StandardCollection" and ((.componentProps.items? | cards) | length > 0))
+      | [.componentProps.id?, .key] | map(digits | select(.)) | first | select(.)] | first // empty')
+    [[ -n "$COLLECTION_ID" ]] || fail 'collection' 'no StandardCollection with an id and a listed card on /listen'
+  fi
+fi
+if [[ -n "$COLLECTION_ID" ]] && get_json 'collection' "$tmp/collection.json" "$BFF/collection/x?collectionId=$COLLECTION_ID&offset=0&size=2"; then
   if check "$tmp/collection.json" '.collection.items[0] | (.contentUri | type == "string") and (.cardTitle | type == "string") and (.cardImagePrepared.imgSrc | type == "string")'; then
     pass 'collection' "$(value "$tmp/collection.json" '.collection.title // "untitled"'): first card $(value "$tmp/collection.json" '.collection.items[0].contentUri')"
   else
-    fail 'collection' 'expected .collection.items[0].{contentUri,cardTitle,cardImagePrepared.imgSrc}'
+    fail 'collection' "$COLLECTION_ID: expected .collection.items[0].{contentUri,cardTitle,cardImagePrepared.imgSrc}"
   fi
 fi
 

@@ -34,7 +34,7 @@ jobs:
       run:
         shell: bash    # -eo pipefail: a failing probe fails its step through tee
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       # curl, jq and gh are on GitHub's Ubuntu runners
       - name: Check tools

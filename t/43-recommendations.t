@@ -11,10 +11,12 @@
 # called once and logged (D6); Home's Popular now link opens the menu.
 #
 # Fixtures (t/data/discovery/):
-#   bff-recommendations-homepagePopularNow.json  GET /core-next/api/recommendations/listen/homepagePopularNow
-#       (ai-state/research/abc-samples/ copy, unwrapped from its fixture note: 2 of 24 cards)
-#   bff-recommendations-homepageSports.json      GET /core-next/api/recommendations/listen/homepageSports
-#       (recorded 2026-10-19 by D2: 4 of 20 cards, 3 audioepisode + 1 audio)
+#   bff-recommendations-thisWeeksMostListenedRex.json  GET /core-next/api/recommendations/listen/thisWeeksMostListenedRex
+#       (recorded 2026-12-28: 2 of 12 cards)
+#   bff-recommendations-homepageSportsRex.json         GET /core-next/api/recommendations/listen/homepageSportsRex
+#       (recorded 2026-12-28: 4 of 10 cards, 3 audioepisode + 1 audio)
+# ABC renamed the lists in November 2026: homepagePopularNow and homepageSports, the names until 1.1.0,
+# answer 404 "No Rex collection is configured".
 # plus t/data/discovery/nextdata-listen-home.trimmed.json and the F3 search page (buildId build-3afcd04f).
 
 use strict;
@@ -118,23 +120,23 @@ sub audio_card {
 
 subtest 'recommendations(): GET recommendations/listen/<name> (no query); title and card refs; 1 h cache' => sub {
 	fresh();
-	route_recs('homepagePopularNow');
+	route_recs('thisWeeksMostListenedRex');
 
 	my $c = collector();
-	$COL->recommendations( 'homepagePopularNow', $c->cb );
+	$COL->recommendations( 'thisWeeksMostListenedRex', $c->cb );
 	is( $c->count, 1, 'one callback' );
 	my ($result) = $c->args(0);
-	is( $result->{title}, 'This Week’s Most Listened', 'title' );
-	my $items = json_file('discovery/bff-recommendations-homepagePopularNow.json')->{items};
+	is( $result->{title}, q{This Week's Most Listened}, 'title' );
+	my $items = json_file('discovery/bff-recommendations-thisWeeksMostListenedRex.json')->{items};
 	is_deeply( $result->{cards}, [ map { Plugins::ABCListen::API::cardRef($_) } @$items ], 'cards are API::cardRef refs of items[]' );
 	is( $result->{stale}, 0, 'not stale' );
-	is_deeply( [ recs_requests() ], ["$RECS/homepagePopularNow"], 'GET .../recommendations/listen/homepagePopularNow, no query string' );
+	is_deeply( [ recs_requests() ], ["$RECS/thisWeeksMostListenedRex"], 'GET .../recommendations/listen/thisWeeksMostListenedRex, no query string' );
 
 	advanceTime(3599);
-	$COL->recommendations( 'homepagePopularNow', sub { } );
+	$COL->recommendations( 'thisWeeksMostListenedRex', sub { } );
 	is( scalar recs_requests(), 1, 'cached for 1 h' );
 	advanceTime(2);
-	$COL->recommendations( 'homepagePopularNow', sub { } );
+	$COL->recommendations( 'thisWeeksMostListenedRex', sub { } );
 	is( scalar recs_requests(), 2, 'fetched again after 1 h' );
 
 	fresh();
@@ -149,51 +151,51 @@ subtest 'recommendations(): GET recommendations/listen/<name> (no query); title 
 
 subtest 'Popular now: every card -> episodeItem (id, docType, duration, no date); rows named by title' => sub {
 	fresh();
-	route_recs('homepagePopularNow');
+	route_recs('thisWeeksMostListenedRex');
 
-	my $c = menu('homepagePopularNow');
+	my $c = menu('thisWeeksMostListenedRex');
 	is( $c->count, 1, 'one callback' );
 	my $items = items_of($c);
 
 	is_deeply(
 		[ map { [ @$_{qw(id docType duration date)} ] } @EPISODE_ITEM ],
-		[ [ '107238050', 'audioepisode', 2913, undef ], [ '107256246', 'audioepisode', 1140, undef ] ],
+		[ [ '107265478', 'audioepisode', 3242, undef ], [ '107513376', 'audioepisode', 1080, undef ] ],
 		'episodeItem gets each card\'s cardId, docType and duration; date undef (no cardAttributionPrepared)'
 	);
-	is_deeply( [ map { $_->{path} } @EPISODE_ITEM ], [ '/listen/programs/conversations/mimi-kwa-hong-kong-family-perth/107238050', '/listen/programs/if-youre-listening/a-day-out-at-the-hezbollah-theme-park/107256246' ], 'and its page path' );
+	is_deeply( [ map { $_->{path} } @EPISODE_ITEM ], [ '/listen/programs/conversations/conversations/107265478', '/listen/programs/if-youre-listening/cia-secrets-the-cia-didn-t-want-you-to-hear-this-/107513376' ], 'and its page path' );
 
 	is_deeply(
 		names($items),
-		[ 'A little girl with a life split in three — how Mimi made it [PART I]', 'A day out at the Hezbollah theme park' ],
+		[ q{PRODUCER'S PICK: Finding my mother alive and becoming invincible}, 'CIA Secrets | The CIA didn’t want you to hear this!' ],
 		'named by the episode title alone (no date to show; never "1 Jan 1970")'
 	);
-	is_deeply( [ map { $_->{line2} } @$items ], [ map { Plugins::ABCListen::Util::friendlyDuration($_) } 2913, 1140 ], 'line2 = the duration (Material\'s second line)' );
-	is_deeply( [ map { $_->{duration} } @$items ], [ 2913, 1140 ], 'duration key' );
-	is_deeply( [ map { $_->{play} } @$items ], [ 'abclisten://episode/107238050', 'abclisten://episode/107256246' ], 'play = abclisten://episode/<cardId> (Jive play action; favourites store it)' );
+	is_deeply( [ map { $_->{line2} } @$items ], [ map { Plugins::ABCListen::Util::friendlyDuration($_) } 3242, 1080 ], 'line2 = the duration (Material\'s second line)' );
+	is_deeply( [ map { $_->{duration} } @$items ], [ 3242, 1080 ], 'duration key' );
+	is_deeply( [ map { $_->{play} } @$items ], [ 'abclisten://episode/107265478', 'abclisten://episode/107513376' ], 'play = abclisten://episode/<cardId> (Jive play action; favourites store it)' );
 	is_deeply( [ map { $_->{url} } @$items ], [ $EPISODE, $EPISODE ], 'each opens O2\'s episode menu' );
 	like( $items->[0]->{image}, qr{\Ahttps://live-production\.wcms\.abc-cdn\.net\.au/9419a7d446ad3f4620983df5d8d048f1\?.*width=300}, 'artwork from the card' );
 	ok( !( grep { exists $_->{description} } @$items ), 'no description key on the rows' );
 	check_names( $items, 'Popular now' );
-	is( Plugins::ABCListen::Util::getEpisodeMeta(107238050)->{duration}, 2913, 'the meta cache is seeded for O1 (via episodeItem)' );
+	is( Plugins::ABCListen::Util::getEpisodeMeta(107265478)->{duration}, 3242, 'the meta cache is seeded for O1 (via episodeItem)' );
 };
 
-subtest 'Popular in sport: homepageSports -> audioepisode and audio rows (docType audio kept)' => sub {
+subtest 'Popular in sport: homepageSportsRex -> audioepisode and audio rows (docType audio kept)' => sub {
 	fresh();
-	route_recs('homepageSports');
+	route_recs('homepageSportsRex');
 
-	my $items = items_of( menu('homepageSports') );
+	my $items = items_of( menu('homepageSportsRex') );
 	is( scalar @$items, 4, 'the 4 recorded cards' );
 	is_deeply( [ map { $_->{docType} } @EPISODE_ITEM ], [qw(audioepisode audioepisode audioepisode audio)], 'docTypes: audioepisode x3, audio' );
-	is_deeply( [ map { $_->{play} } @$items ], [ map {"abclisten://episode/$_"} qw(107285258 107283010 107281470 107280752) ], 'each plays abclisten://episode/<cardId>' );
-	is( $items->[3]->{name}, 'Aussies Abroad: The reality of life on tour for a tennis pro outside the top 100', 'the audio clip is named by its title' );
-	is( $items->[3]->{duration}, 1000, 'with its duration' );
-	is( ( recs_requests() )[0], "$RECS/homepageSports", 'GET .../recommendations/listen/homepageSports' );
+	is_deeply( [ map { $_->{play} } @$items ], [ map {"abclisten://episode/$_"} qw(107539412 107538192 107536106 107539204) ], 'each plays abclisten://episode/<cardId>' );
+	is( $items->[3]->{name}, 'Cricket: David Boon backs Australia to avoid a repeat of the late 1980s', 'the audio clip is named by its title' );
+	is( $items->[3]->{duration}, 797, 'with its duration' );
+	is( ( recs_requests() )[0], "$RECS/homepageSportsRex", 'GET .../recommendations/listen/homepageSportsRex' );
 	check_names( $items, 'Popular in sport' );
 };
 
 subtest 'audiosegment / missing image / other card types: nothing fabricated' => sub {
 	fresh();
-	route_json( "$RECS/homepagePopularNow", { title => 'This Week’s Most Listened', items => [
+	route_json( "$RECS/thisWeeksMostListenedRex", { title => 'This Week’s Most Listened', items => [
 		audio_card( 'audiosegment', 107263018, cardMediaIndicatorPrepared => { duration => 188 } ),
 		audio_card( 'audioepisode', 107191228 ),
 		{ contentUri => 'coremedia://article/5', cardTitle => 'An article', articleLink => '/news/5' },
@@ -202,7 +204,7 @@ subtest 'audiosegment / missing image / other card types: nothing fabricated' =>
 		audio_card( 'audiosegment', 107263018 ),
 	] } );
 
-	my $items = items_of( menu('homepagePopularNow') );
+	my $items = items_of( menu('thisWeeksMostListenedRex') );
 	is_deeply( names($items), [ 'Card 107263018', 'Card 107191228' ], 'the audiosegment and audioepisode cards; article, video, unparseable and duplicate cards skipped' );
 	is( $EPISODE_ITEM[0]->{docType}, 'audiosegment', 'audiosegment keeps its docType (O1 resolves it)' );
 	is_deeply( [ map { [ @$_{qw(date image duration programTitle)} ] } @EPISODE_ITEM ], [ [ undef, undef, 188, undef ], [ undef, undef, undef, undef ] ], 'no date, image or programTitle invented; no duration when ABC sends none' );
@@ -219,62 +221,62 @@ subtest 'nothing listable: {} / no items / only unsupported cards -> "Nothing he
 		[ 'only unsupported cards', { items => [ { contentUri => 'coremedia://article/1', cardTitle => 'x' }, { contentUri => 'coremedia://person/2' } ] } ],
 	) {
 		fresh();
-		route_json( "$RECS/homepageSports", $case->[1] );
-		my $c = menu('homepageSports');
+		route_json( "$RECS/homepageSportsRex", $case->[1] );
+		my $c = menu('homepageSportsRex');
 		is_deeply( [ $c->calls ], [ [ { items => [ { name => $EMPTY, type => 'text' } ] } ] ], "$case->[0]: one \"Nothing here right now\" text item, once" );
 	}
 
 	fresh();
-	route( "$RECS/homepageSports", code => 200, headers => $JSON_TYPE, content => '[]' );
-	is_deeply( items_of( menu('homepageSports') ), [ { name => $EMPTY, type => 'text' } ], 'a JSON array: empty text item' );
+	route( "$RECS/homepageSportsRex", code => 200, headers => $JSON_TYPE, content => '[]' );
+	is_deeply( items_of( menu('homepageSportsRex') ), [ { name => $EMPTY, type => 'text' } ], 'a JSON array: empty text item' );
 };
 
 subtest 'errors: LOAD_FAILED / RATE_LIMITED; the last-good list after a failure (stale_ok)' => sub {
 	fresh();
-	route( "$RECS/homepagePopularNow", code => 500, content => 'down' );
-	my $c = menu('homepagePopularNow');
+	route( "$RECS/thisWeeksMostListenedRex", code => 500, content => 'down' );
+	my $c = menu('thisWeeksMostListenedRex');
 	is_deeply( [ $c->calls ], [ [ { items => [ { name => $LOAD_FAILED, type => 'text' } ] } ] ], 'HTTP 500, nothing cached: one LOAD_FAILED text item, once' );
 
 	fresh();
-	route( "$RECS/homepagePopularNow", code => 429, content => 'slow' );
-	is_deeply( items_of( menu('homepagePopularNow') ), [ { name => string('PLUGIN_ABCLISTEN_RATE_LIMITED'), type => 'text' } ], '429: RATE_LIMITED text item' );
+	route( "$RECS/thisWeeksMostListenedRex", code => 429, content => 'slow' );
+	is_deeply( items_of( menu('thisWeeksMostListenedRex') ), [ { name => string('PLUGIN_ABCLISTEN_RATE_LIMITED'), type => 'text' } ], '429: RATE_LIMITED text item' );
 
 	fresh();
-	route( "$RECS/homepagePopularNow", code => 200, headers => $JSON_TYPE, content => 'not json' );
-	is_deeply( items_of( menu('homepagePopularNow') ), [ { name => $LOAD_FAILED, type => 'text' } ], 'bad JSON: LOAD_FAILED' );
+	route( "$RECS/thisWeeksMostListenedRex", code => 200, headers => $JSON_TYPE, content => 'not json' );
+	is_deeply( items_of( menu('thisWeeksMostListenedRex') ), [ { name => $LOAD_FAILED, type => 'text' } ], 'bad JSON: LOAD_FAILED' );
 
 	fresh();
-	route_recs('homepagePopularNow');
-	my $before = names( items_of( menu('homepagePopularNow') ) );
+	route_recs('thisWeeksMostListenedRex');
+	my $before = names( items_of( menu('thisWeeksMostListenedRex') ) );
 	advanceTime(3601);
 	Slim::Networking::SimpleAsyncHTTP->reset;
-	route( "$RECS/homepagePopularNow", code => 503, content => 'down' );
+	route( "$RECS/thisWeeksMostListenedRex", code => 503, content => 'down' );
 	$c = collector();
-	$COL->recommendations( 'homepagePopularNow', $c->cb );
+	$COL->recommendations( 'thisWeeksMostListenedRex', $c->cb );
 	is( ( $c->args(0) )[0]->{stale}, 1, 'ABC down after the hour: recommendations() serves the last-good list, stale => 1' );
-	is_deeply( names( items_of( menu('homepagePopularNow') ) ), $before, 'and the menu shows it' );
+	is_deeply( names( items_of( menu('thisWeeksMostListenedRex') ) ), $before, 'and the menu shows it' );
 	is( scalar recs_requests(), 2, '(one new request each: the failure is not cached)' );
 };
 
 subtest 'exactly one callback on every path' => sub {
 	fresh();
-	route_recs('homepagePopularNow');
+	route_recs('thisWeeksMostListenedRex');
 	{
 		no warnings 'redefine';
 		local *Plugins::ABCListen::Collections::recommendations = sub { die "engine broke\n" };
-		my $c = menu('homepagePopularNow');
+		my $c = menu('thisWeeksMostListenedRex');
 		is_deeply( [ $c->calls ], [ [ { items => [ { name => $LOAD_FAILED, type => 'text' } ] } ] ], 'recommendations() dying: one LOAD_FAILED callback' );
 	}
 	{
 		no warnings 'redefine';
 		local *Plugins::ABCListen::Collections::itemsFor = sub { die "items broke\n" };
-		my $c = menu('homepagePopularNow');
+		my $c = menu('thisWeeksMostListenedRex');
 		is_deeply( [ $c->calls ], [ [ { items => [ { name => $LOAD_FAILED, type => 'text' } ] } ] ], 'itemsFor dying: one LOAD_FAILED callback' );
 	}
 	{
 		no warnings 'redefine';
 		local *Plugins::ABCListen::OnDemand::episodeItem = sub { die "builder broke\n" };
-		my $c = menu('homepagePopularNow');
+		my $c = menu('thisWeeksMostListenedRex');
 		is_deeply( [ $c->calls ], [ [ { items => [ { name => $EMPTY, type => 'text' } ] } ] ], 'every builder dying: nothing listable, one callback' );
 	}
 
@@ -284,23 +286,23 @@ subtest 'exactly one callback on every path' => sub {
 	is( scalar requests(), 0, 'no request' );
 
 	fresh();
-	route_recs('homepagePopularNow');
+	route_recs('thisWeeksMostListenedRex');
 	my $calls = 0;
-	eval { $MENU->( $CLIENT, sub { $calls++; die "LMS callback broke\n" }, {}, 'homepagePopularNow' ); 1 };
+	eval { $MENU->( $CLIENT, sub { $calls++; die "LMS callback broke\n" }, {}, 'thisWeeksMostListenedRex' ); 1 };
 	is( $calls, 1, 'a callback that dies is called once, never twice' );
 
 	fresh();
-	route_recs('homepagePopularNow');
-	$c = menu( 'homepagePopularNow', undef );
+	route_recs('thisWeeksMostListenedRex');
+	$c = menu( 'thisWeeksMostListenedRex', undef );
 	is( scalar @{ items_of($c) }, 2, 'without a client ($client undef): the same rows' );
 };
 
 subtest 'recommendations(): a caller\'s callback that dies is called once and logged (D6)' => sub {
 	for my $case (
-		[ 'ABC answers',               'homepagePopularNow', sub { route_recs('homepagePopularNow') } ],
-		[ 'cache hit (synchronous)',   'homepagePopularNow', sub { route_recs('homepagePopularNow'); $COL->recommendations( 'homepagePopularNow', sub { } ); Slim::Utils::Log->resetMessages } ],
-		[ 'HTTP error',                'homepagePopularNow', sub { route( "$RECS/homepagePopularNow", code => 500, content => 'down' ) } ],
-		[ 'bad JSON',                  'homepagePopularNow', sub { route( "$RECS/homepagePopularNow", code => 200, headers => $JSON_TYPE, content => 'not json' ) } ],
+		[ 'ABC answers',               'thisWeeksMostListenedRex', sub { route_recs('thisWeeksMostListenedRex') } ],
+		[ 'cache hit (synchronous)',   'thisWeeksMostListenedRex', sub { route_recs('thisWeeksMostListenedRex'); $COL->recommendations( 'thisWeeksMostListenedRex', sub { } ); Slim::Utils::Log->resetMessages } ],
+		[ 'HTTP error',                'thisWeeksMostListenedRex', sub { route( "$RECS/thisWeeksMostListenedRex", code => 500, content => 'down' ) } ],
+		[ 'bad JSON',                  'thisWeeksMostListenedRex', sub { route( "$RECS/thisWeeksMostListenedRex", code => 200, headers => $JSON_TYPE, content => 'not json' ) } ],
 		[ 'a bad name (no request)',   '../collection/x',    sub { } ],
 	) {
 		my ( $label, $name, $setup ) = @$case;
@@ -323,8 +325,8 @@ subtest 'recommendations(): a caller\'s callback that dies is called once and lo
 subtest 'Home -> Popular now / Popular in sport open these menus' => sub {
 	fresh();
 	route( "$NEXT/listen.json", file => 'discovery/nextdata-listen-home.trimmed.json', headers => $JSON_TYPE );
-	route_recs('homepagePopularNow');
-	route_recs('homepageSports');
+	route_recs('thisWeeksMostListenedRex');
+	route_recs('homepageSportsRex');
 
 	my $root = collector();
 	Plugins::ABCListen::Discover::_homeRoot( $CLIENT, $root->cb, {} );
@@ -338,7 +340,7 @@ subtest 'Home -> Popular now / Popular in sport open these menus' => sub {
 	$c = collector();
 	$sport->{url}->( $CLIENT, $c->cb, {}, @{ $sport->{passthrough} } );
 	is( scalar @{ items_of($c) }, 4, 'Popular in sport -> the 4 recorded items' );
-	is_deeply( [ recs_requests() ], [ "$RECS/homepagePopularNow", "$RECS/homepageSports" ], 'one request each, when opened' );
+	is_deeply( [ recs_requests() ], [ "$RECS/thisWeeksMostListenedRex", "$RECS/homepageSportsRex" ], 'one request each, when opened' );
 };
 
 done_testing();

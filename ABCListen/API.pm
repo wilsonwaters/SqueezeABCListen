@@ -37,7 +37,7 @@ package Plugins::ABCListen::API;
 #   papi($path, \%query, $cb, $ecb, \%opts)    GET https://program.abcradio.net.au/api/v1/<path>?<query>
 #   music($path, \%query, $cb, $ecb, \%opts)   GET https://music.abcradio.net.au/api/v1/<path>?<query>
 #       $data is the decoded JSON. A leading '/' on $path is optional; \%query may be undef or left
-#       out (bff('recommendations/listen/homepagePopularNow', $cb, $ecb)). Query
+#       out (bff('recommendations/listen/homepageSportsRex', $cb, $ecb)). Query
 #       keys are sorted and keys and values URI-escaped (UTF-8); an array value repeats its key. So
 #       URLs and cache keys are canonical.
 #   text($url, $cb, $ecb, \%opts)
