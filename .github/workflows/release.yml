@@ -79,7 +79,7 @@ jobs:
       version: ${{ steps.read.outputs.version }}
       release: ${{ steps.read.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -165,7 +165,7 @@ jobs:
       ASSETS_BRANCH: release-assets
       ZIP_URL: https://raw.githubusercontent.com/${{ github.repository }}/release-assets/ABCListen-${{ needs.version.outputs.version }}.zip
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
